@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SUPER EARTH // STRATAGEM TERMINAL</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#03060a;
+    --bg2:#070c12;
+    --panel:#0a1118;
+    --panel-border:#1a2634;
+    --yellow:#f5c518;
+    --yellow-dim:#7a6310;
+    --orange:#ff6a00;
+    --red:#ff2d2d;
+    --green:#2dff7f;
+    --cyan:#00d4ff;
+    --dim:#4a5a6e;
+    --text:#c8d4e3;
+    --text-bright:#f0f4fa;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(ellipse at top, #0a1624 0%, #03060a 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Share Tech Mono','Courier New',monospace;
+    overflow-x:hidden;
+    position:relative;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+    background:repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0) 2px,
+      rgba(0,0,0,0.15) 3px,
+      rgba(0,0,0,0.15) 4px
+    );
+    mix-blend-mode:multiply;
+  }
+  body::after{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;
+    background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.5) 100%);
+  }
+
+  header{
+    padding:14px 24px;
+    display:flex;justify-content:space-between;align-items:center;
+    border-bottom:1px solid var(--yellow);
+    background:linear-gradient(180deg,#0c1622 0%, #070c12 100%);
+    position:relative;
+  }
+  header::after{
+    content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;
+    background:var(--yellow);
+    box-shadow:0 0 10px var(--yellow);
+  }
+  .logo{
+    display:flex;align-items:center;gap:14px;
+  }
+  .logo-mark{
+    width:36px;height:36px;
+    border:1px solid var(--yellow);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--yellow);font-weight:bold;font-size:20px;
+    transform:rotate(45deg);
+    background:rgba(245,197,24,0.08);
+    box-shadow:0 0 15px rgba(245,197,24,0.4);
+  }
+  .logo-mark span{transform:rotate(-45deg)}
+  .logo h1{
+    font-family:'VT323',monospace;
+    font-size:22px;letter-spacing:4px;
+    color:var(--yellow);
+    text-shadow:0 0 8px rgba(245,197,24,0.5);
+  }
+  .logo-sub{
+    font-size:10px;letter-spacing:3px;
+    color:var(--dim);
+  }
+  .header-right{
+    display:flex;gap:24px;align-items:center;font-size:11px;letter-spacing:2px;
+  }
+  .status{color:var(--green);display:flex;align-items:center;gap:8px}
+  .dot{
+    width:8px;height:8px;background:var(--green);border-radius:50%;
+    box-shadow:0 0 8px var(--green);
+    animation:blink 1.5s infinite;
+  }
+  @keyframes blink{50%{opacity:.3}}
+  .clock{color:var(--cyan)}
+
+  .layout{
+    display:grid;
+    grid-template-columns:260px 1fr 280px;
+    gap:16px;padding:16px;
+    max-width:1600px;margin:0 auto;
+    min-height:calc(100vh - 72px);
+  }
+
+  .panel{
+    background:
+      linear-gradient(180deg, rgba(20,32,48,0.3) 0%, rgba(10,17,24,0.6) 100%),
+      var(--panel);
+    border:1px solid var(--panel-border);
+    padding:16px;
+    position:relative;
+    clip-path:polygon(
+      0 0, calc(100% - 12px) 0, 100% 12px,
+      100% 100%, 12px 100%, 0 calc(100% - 12px)
+    );
+  }
+  .panel::before{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    clip-path:polygon(
+      0 0, calc(100% - 12px) 0, 100% 12px,
+      100% 100%, 12px 100%, 0 calc(100% - 12px)
+    );
+    border:1px solid rgba(245,197,24,0.15);
+  }
+
+  .panel-header{
+    display:flex;align-items:center;gap:10px;
+    padding-bottom:10px;margin-bottom:14px;
+    border-bottom:1px dashed var(--panel-border);
+  }
+  .panel-header .chev{color:var(--yellow);font-size:14px}
+  .panel-header h2{
+    font-family:'VT323',monospace;
+    font-size:14px;letter-spacing:3px;
+    color:var(--yellow);text-transform:uppercase;
+  }
+  .panel-header .tag{
+    margin-left:auto;font-size:9px;color:var(--dim);letter-spacing:2px;
+  }
+
+  .cat-btn{
+    display:flex;align-items:center;gap:10px;
+    width:100%;text-align:left;
+    background:rgba(10,17,24,0.5);
+    border:1px solid var(--panel-border);
+    color:var(--text);
+    padding:10px 12px;margin-bottom:6px;
+    cursor:pointer;
+    font-family:'Share Tech Mono',monospace;
+    font-size:12px;letter-spacing:2px;
+    text-transform:uppercase;
+    transition:.15s;
+    clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+  .cat-btn::before{
+    content:'▸';color:var(--dim);transition:.15s;
+  }
+  .cat-btn:hover{
+    border-color:var(--yellow);
+    color:var(--yellow);
+    background:rgba(245,197,24,0.08);
+  }
+  .cat-btn:hover::before{color:var(--yellow)}
+  .cat-btn.active{
+    background:var(--yellow);
+    color:#000;font-weight:bold;
+    border-color:var(--yellow);
+    box-shadow:0 0 15px rgba(245,197,24,0.4);
+  }
+  .cat-btn.active::before{content:'▶';color:#000}
+  .cat-btn .count{margin-left:auto;font-size:10px;opacity:.7}
+
+  .stage{
+    display:flex;flex-direction:column;
+    padding:24px;
+    position:relative;
+  }
+  .stage-header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding-bottom:10px;border-bottom:1px solid var(--panel-border);
+    margin-bottom:20px;
+    font-size:10px;letter-spacing:3px;color:var(--dim);
+  }
+  .stage-header .id{color:var(--cyan)}
+
+  .strat-container{
+    flex:1;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    padding:20px;
+    position:relative;
+  }
+  .strat-cat-label{
+    font-size:11px;letter-spacing:4px;color:var(--orange);
+    text-transform:uppercase;margin-bottom:12px;
+    padding:4px 12px;
+    border:1px solid rgba(255,106,0,0.4);
+    background:rgba(255,106,0,0.08);
+  }
+  .strat-name{
+    font-family:'VT323',monospace;
+    font-size:52px;font-weight:bold;
+    letter-spacing:6px;text-align:center;
+    color:var(--yellow);
+    text-shadow:0 0 20px rgba(245,197,24,0.6),0 0 40px rgba(245,197,24,0.3);
+    margin-bottom:8px;
+    text-transform:uppercase;
+    animation:flicker 3s infinite;
+  }
+  @keyframes flicker{
+    0%,100%{opacity:1}
+    97%{opacity:1}
+    98%{opacity:.7}
+    99%{opacity:1}
+  }
+  .strat-lvl{
+    font-size:11px;letter-spacing:3px;color:var(--dim);
+    margin-bottom:24px;
+  }
+
+  .timer-bar{
+    width:min(700px,90%);height:10px;
+    background:rgba(10,17,24,0.8);
+    border:1px solid var(--panel-border);
+    margin-bottom:28px;
+    position:relative;
+    overflow:hidden;
+  }
+  .timer-bar::before,.timer-bar::after{
+    content:'';position:absolute;top:0;bottom:0;width:1px;
+    background:var(--yellow-dim);
+  }
+  .timer-bar::before{left:25%}
+  .timer-bar::after{left:50%}
+  .timer-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--green) 0%, var(--yellow) 50%, var(--orange) 75%, var(--red) 100%);
+    width:100%;
+    transition:width .1s linear;
+    box-shadow:0 0 10px currentColor;
+  }
+  .timer-fill.low{animation:urgent .3s infinite}
+  @keyframes urgent{50%{opacity:.4}}
+
+  .code-display{
+    display:flex;gap:14px;flex-wrap:wrap;justify-content:center;
+    margin-bottom:28px;
+  }
+  .arrow-slot{
+    width:72px;height:72px;
+    border:2px solid var(--panel-border);
+    background:rgba(10,17,24,0.6);
+    display:flex;align-items:center;justify-content:center;
+    font-size:34px;color:var(--dim);
+    transition:.1s;
+    position:relative;
+    clip-path:polygon(
+      0 0, calc(100% - 8px) 0, 100% 8px,
+      100% 100%, 8px 100%, 0 calc(100% - 8px)
+    );
+  }
+  .arrow-slot::before{
+    content:'';position:absolute;top:2px;left:2px;
+    width:6px;height:6px;
+    border-left:1px solid var(--dim);border-top:1px solid var(--dim);
+  }
+  .arrow-slot::after{
+    content:'';position:absolute;bottom:2px;right:2px;
+    width:6px;height:6px;
+    border-right:1px solid var(--dim);border-bottom:1px solid var(--dim);
+  }
+  .arrow-slot.done{
+    background:var(--yellow);color:#000;
+    border-color:var(--yellow);
+    box-shadow:0 0 20px rgba(245,197,24,0.6);
+  }
+  .arrow-slot.done::before,.arrow-slot.done::after{
+    border-color:rgba(0,0,0,0.5);
+  }
+  .arrow-slot.current{
+    border-color:var(--yellow);color:var(--yellow);
+    animation:pulse 1s infinite;
+    background:rgba(245,197,24,0.1);
+  }
+  .arrow-slot.current::before,.arrow-slot.current::after{
+    border-color:var(--yellow);
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(245,197,24,.7)}
+    50%{box-shadow:0 0 0 8px rgba(245,197,24,0)}
+  }
+  .arrow-slot.fail{
+    background:var(--red);color:#fff;border-color:var(--red);
+    box-shadow:0 0 20px rgba(255,45,45,0.8);
+    animation:shake .4s;
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-6px)}
+    75%{transform:translateX(6px)}
+  }
+
+  .result-wrap{
+    text-align:center;
+    min-height:60px;
+  }
+  .result{
+    font-family:'VT323',monospace;
+    font-size:22px;letter-spacing:4px;
+    text-transform:uppercase;
+  }
+  .result.ok{color:var(--green);text-shadow:0 0 10px var(--green)}
+  .result.bad{color:var(--red);text-shadow:0 0 10px var(--red)}
+  .result.idle{color:var(--cyan)}
+
+  .result-hint{
+    display:none;
+    margin-top:8px;
+    font-family:'VT323',monospace;
+    font-size:16px;letter-spacing:3px;
+    color:var(--red);
+    opacity:.85;
+    animation:hintBlink 1s infinite;
+  }
+  .result-hint.visible{display:block}
+  @keyframes hintBlink{
+    0%,100%{opacity:.85}
+    50%{opacity:.3}
+  }
+
+  .best-time{
+    font-size:11px;color:var(--cyan);letter-spacing:2px;
+    margin-top:6px;text-align:center;min-height:16px;
+  }
+
+  .stat-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 0;
+    border-bottom:1px dotted var(--panel-border);
+    font-size:12px;letter-spacing:2px;
+  }
+  .stat-row:last-child{border-bottom:none}
+  .stat-row .label{color:var(--dim)}
+  .stat-row .val{
+    font-family:'VT323',monospace;
+    font-size:18px;color:var(--yellow);
+  }
+  .stat-row .val.red{color:var(--red)}
+  .stat-row .val.green{color:var(--green)}
+  .stat-row .val.cyan{color:var(--cyan)}
+
+  .controls{display:flex;flex-direction:column;gap:8px}
+  .action-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:transparent;
+    border:1px solid var(--yellow);
+    color:var(--yellow);
+    padding:10px;
+    font-family:'Share Tech Mono',monospace;
+    font-size:11px;letter-spacing:3px;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:.15s;
+    clip-path:polygon(
+      0 0, calc(100% - 6px) 0, 100% 6px,
+      100% 100%, 6px 100%, 0 calc(100% - 6px)
+    );
+  }
+  .action-btn:hover{
+    background:var(--yellow);color:#000;
+    box-shadow:0 0 15px rgba(245,197,24,0.4);
+  }
+  .action-btn.danger{border-color:var(--red);color:var(--red)}
+  .action-btn.danger:hover{background:var(--red);color:#000;box-shadow:0 0 15px rgba(255,45,45,0.4)}
+
+  .toggle{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 0;font-size:11px;letter-spacing:2px;
+    border-bottom:1px dotted var(--panel-border);
+  }
+  .toggle:last-child{border-bottom:none}
+  .toggle input{
+    appearance:none;width:36px;height:18px;
+    background:var(--panel-border);cursor:pointer;
+    position:relative;transition:.2s;
+    clip-path:polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+  }
+  .toggle input:checked{background:var(--yellow);box-shadow:0 0 8px var(--yellow)}
+  .toggle input::after{
+    content:'';position:absolute;top:2px;left:2px;
+    width:14px;height:14px;background:#fff;transition:.2s;
+  }
+  .toggle input:checked::after{left:20px;background:#000}
+
+  .legend{
+    font-size:10px;line-height:1.8;color:var(--dim);letter-spacing:1px;
+  }
+  .legend b{color:var(--yellow);font-weight:normal}
+  .legend .key{
+    display:inline-block;
+    padding:2px 6px;margin:0 2px;
+    border:1px solid var(--panel-border);
+    background:rgba(10,17,24,0.6);
+    color:var(--cyan);
+    font-size:10px;
+  }
+
+  .hint-bar{
+    position:fixed;bottom:0;left:0;right:0;
+    padding:8px 24px;
+    background:rgba(3,6,10,0.9);
+    border-top:1px solid var(--panel-border);
+    display:flex;justify-content:space-between;
+    font-size:10px;letter-spacing:3px;color:var(--dim);
+    z-index:100;
+  }
+  .hint-bar .key{
+    padding:2px 8px;border:1px solid var(--dim);
+    color:var(--text);margin:0 4px;
+  }
+  .hint-bar .caution{color:var(--orange)}
+
+  @media(max-width:1100px){
+    .layout{grid-template-columns:1fr}
+    .strat-name{font-size:36px}
+    .arrow-slot{width:56px;height:56px;font-size:26px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark"><span>★</span></div>
+    <div>
+      <h1>SUPER EARTH // STRATAGEM TERMINAL</h1>
+      <div class="logo-sub">ARMED FORCES • CLASSIFIED • AUTH-LEVEL OMEGA</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status"><span class="dot"></span> UPLINK ACTIVE</div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div>OPERATOR <span style="color:var(--yellow)">HDV-0721</span></div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside class="panel">
+    <div class="panel-header">
+      <span class="chev">◢</span>
+      <h2>Stratagems</h2>
+      <span class="tag">[CLASSIFIED]</span>
+    </div>
+    <div id="cat-list"></div>
+
+    <div class="panel-header" style="margin-top:20px">
+      <span class="chev">◢</span>
+      <h2>Command</h2>
+      <span class="tag">[CONTROL]</span>
+    </div>
+    <div class="controls">
+      <button class="action-btn" id="btn-next">▶ Next Stratagem</button>
+      <button class="action-btn danger" id="btn-reset">✕ Reset Stats</button>
+    </div>
+
+    <div class="panel-header" style="margin-top:20px">
+      <span class="chev">◢</span>
+      <h2>Protocols</h2>
+      <span class="tag">[CONFIG]</span>
+    </div>
+    <label class="toggle">
+      <span>COMBAT TIMER (5s)</span>
+      <input type="checkbox" id="opt-timer">
+    </label>
+    <label class="toggle">
+      <span>BLIND MODE</span>
+      <input type="checkbox" id="opt-blind">
+    </label>
+  </aside>
+
+  <main class="panel stage">
+    <div class="stage-header">
+      <span>TERMINAL // DEPLOYMENT CHAMBER</span>
+      <span class="id" id="strat-id">ID: ---</span>
+      <span id="uptime">UPTIME 00:00</span>
+    </div>
+
+    <div class="strat-container">
+      <div class="strat-cat-label" id="strat-cat">── STANDING BY ──</div>
+      <div class="strat-name" id="strat-name">AWAITING ORDERS</div>
+      <div class="strat-lvl" id="strat-lvl">PRESS [SPACE] TO INITIALIZE</div>
+
+      <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+      <div class="code-display" id="code-display"></div>
+      <div class="best-time" id="best-time"></div>
+      <div class="result-wrap">
+        <div class="result idle" id="result">[ SYSTEM READY ]</div>
+        <div class="result-hint" id="result-hint">▶ PRESS [SPACE] TO CONTINUE ◀</div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="panel">
+    <div class="panel-header">
+      <span class="chev">◢</span>
+      <h2>Operator Log</h2>
+      <span class="tag">[SESSION]</span>
+    </div>
+    <div class="stat-row"><span class="label">DEPLOYED</span><span class="val green" id="st-ok">0</span></div>
+    <div class="stat-row"><span class="label">ABORTED</span><span class="val red" id="st-fail">0</span></div>
+    <div class="stat-row"><span class="label">ACCURACY</span><span class="val" id="st-acc">---</span></div>
+    <div class="stat-row"><span class="label">STREAK</span><span class="val cyan" id="st-streak">0</span></div>
+    <div class="stat-row"><span class="label">TOP STREAK</span><span class="val" id="st-best">0</span></div>
+    <div class="stat-row"><span class="label">AVG TIME</span><span class="val" id="st-avg">---</span></div>
+    <div class="stat-row"><span class="label">BEST TIME</span><span class="val" id="st-fast">---</span></div>
+    <div class="stat-row"><span class="label">ENGAGEMENTS</span><span class="val" id="st-total">0</span></div>
+
+    <div class="panel-header" style="margin-top:20px">
+      <span class="chev">◢</span>
+      <h2>Manual</h2>
+      <span class="tag">[INPUT]</span>
+    </div>
+    <div class="legend">
+      <div><span class="key">W</span> UP &nbsp; <span class="key">S</span> DOWN</div>
+      <div><span class="key">A</span> LEFT &nbsp; <span class="key">D</span> RIGHT</div>
+      <div style="margin-top:8px"><span class="key">SPACE</span> NEXT</div>
+      <div><span class="key">ESC</span> ABORT</div>
+    </div>
+
+    <div class="panel-header" style="margin-top:20px">
+      <span class="chev">◢</span>
+      <h2>Advisory</h2>
+      <span class="tag">[NOTICE]</span>
+    </div>
+    <div style="font-size:10px;line-height:1.6;color:var(--orange);letter-spacing:1px">
+      ⚠ INPUT ERRORS WILL RESULT IN STRATAGEM MISFIRE. MAINTAIN COMPOSURE UNDER FIRE.
+    </div>
+  </aside>
+</div>
+
+<div class="hint-bar">
+  <div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> INPUT CODE</div>
+  <div class="caution">◆ FOR SUPER EARTH ◆ FOR DEMOCRACY ◆ FOR LIBERTY ◆</div>
+  <div><span class="key">SPACE</span> NEXT <span class="key">ESC</span> ABORT</div>
+</div>
+
+<script>
+const STRATAGEMS = [
+  {name:"Jump Pack",code:"↓↑↑↓↑",cat:"SUPPLY",lvl:8},
+  {name:"Supply Pack",code:"↓←↓↑↑↓",cat:"SUPPLY",lvl:3},
+  {name:"Guard Dog Rover",code:"↓←↑→→",cat:"SUPPLY",lvl:10},
+  {name:"Ballistic Shield Backpack",code:"↓←↓↓↑←",cat:"SUPPLY",lvl:10},
+  {name:"Guard Dog",code:"↓←↑→↓",cat:"SUPPLY",lvl:10},
+  {name:"Machine Gun",code:"↓←↓↑→",cat:"SUPPLY",lvl:1},
+  {name:"Anti-Material Rifle",code:"↓←→↑↓",cat:"SUPPLY",lvl:2},
+  {name:"Stalwart",code:"↓←↓↑↑←",cat:"SUPPLY",lvl:2},
+  {name:"Expendable Anti-Tank",code:"↓↓←↑→",cat:"SUPPLY",lvl:3},
+  {name:"Recoilless Rifle",code:"↓←→→←",cat:"SUPPLY",lvl:5},
+  {name:"Flamethrower",code:"↓←↑↓↑",cat:"SUPPLY",lvl:10},
+  {name:"Autocannon",code:"↓←↓↑↑→",cat:"SUPPLY",lvl:10},
+  {name:"Heavy Machine Gun",code:"↓←↑↓↓",cat:"SUPPLY",lvl:12},
+  {name:"Railgun",code:"↓→↓↑←→",cat:"SUPPLY",lvl:20},
+  {name:"Spear",code:"↓↓↑↓↓",cat:"SUPPLY",lvl:20},
+  {name:"Grenade Launcher",code:"↓←↑←↓",cat:"SUPPLY",lvl:5},
+  {name:"Laser Cannon",code:"↓←↓↑←",cat:"SUPPLY",lvl:5},
+  {name:"Arc Thrower",code:"↓→↓↑←←",cat:"SUPPLY",lvl:10},
+  {name:"Quasar Cannon",code:"↓↓↑←→",cat:"SUPPLY",lvl:15},
+  {name:"Patriot Exosuit",code:"←↓→↑←↓↓",cat:"SUPPLY",lvl:25},
+  {name:"Emancipator Exosuit",code:"←↓→↑←↓↑",cat:"SUPPLY",lvl:25},
+  {name:"HMG Emplacement",code:"↓↑←→→←",cat:"DEFENSIVE",lvl:10},
+  {name:"Shield Generator Relay",code:"↓↓←→←→",cat:"DEFENSIVE",lvl:10},
+  {name:"Tesla Tower",code:"↓↑→↑←→",cat:"DEFENSIVE",lvl:13},
+  {name:"Anti-Personnel Minefield",code:"↓←↑→",cat:"DEFENSIVE",lvl:2},
+  {name:"Incendiary Mines",code:"↓←←↓",cat:"DEFENSIVE",lvl:8},
+  {name:"Anti-Tank Mines",code:"↓←↑↑←",cat:"DEFENSIVE",lvl:10},
+  {name:"Machine Gun Sentry",code:"↓↑→→↑",cat:"DEFENSIVE",lvl:1},
+  {name:"Gatling Sentry",code:"↓↑→←",cat:"DEFENSIVE",lvl:5},
+  {name:"Autocannon Sentry",code:"↓↑→↑←↑",cat:"DEFENSIVE",lvl:13},
+  {name:"Rocket Sentry",code:"↓↑→←→",cat:"DEFENSIVE",lvl:15},
+  {name:"Mortar Sentry",code:"↓↑→→↓",cat:"DEFENSIVE",lvl:8},
+  {name:"EMS Mortar Sentry",code:"↓↑→↓→",cat:"DEFENSIVE",lvl:11},
+  {name:"Reinforce",code:"↑↓→←↑",cat:"MISSION"},
+  {name:"SOS Beacon",code:"↑↓→↑",cat:"MISSION"},
+  {name:"Resupply",code:"↓↓↑→",cat:"MISSION"},
+  {name:"Hellbomb",code:"↓↑←↓↑→↓↑",cat:"MISSION"},
+  {name:"SSSD Delivery",code:"↓↓↓↑↑",cat:"MISSION"},
+  {name:"Seismic Probe",code:"↑↑←→↓↓",cat:"MISSION"},
+  {name:"Upload Data",code:"←→↑↑↑",cat:"MISSION"},
+  {name:"Eagle Rearm",code:"↑↑←↑→",cat:"MISSION"},
+  {name:"Illumination Flare",code:"→→←←",cat:"MISSION"},
+  {name:"Super Earth Flag",code:"↓↑↓↑",cat:"MISSION"},
+  {name:"SEAF Artillery",code:"→↑↑↓",cat:"MISSION"},
+  {name:"Orbital Gatling Barrage",code:"→↓←↑↑",cat:"ORBITAL",lvl:2},
+  {name:"Orbital Airburst Strike",code:"→→→",cat:"ORBITAL",lvl:5},
+  {name:"Orbital 120MM HE Barrage",code:"→→↓←→↓",cat:"ORBITAL",lvl:5},
+  {name:"Orbital 380MM HE Barrage",code:"→↓↑↑←↓↓",cat:"ORBITAL",lvl:15},
+  {name:"Orbital Walking Barrage",code:"→↓→↓→↓",cat:"ORBITAL",lvl:10},
+  {name:"Orbital Napalm Barrage",code:"→→↓←→↑",cat:"ORBITAL",lvl:10},
+  {name:"Orbital Laser",code:"→↓↑→↓",cat:"ORBITAL",lvl:15},
+  {name:"Orbital Railcannon Strike",code:"→↑↓↓→",cat:"ORBITAL",lvl:20},
+  {name:"Orbital Precision Strike",code:"→→↑",cat:"ORBITAL",lvl:1},
+  {name:"Orbital Gas Strike",code:"→→↓→",cat:"ORBITAL",lvl:3},
+  {name:"Orbital EMS Strike",code:"→→←↓",cat:"ORBITAL",lvl:5},
+  {name:"Orbital Smoke Strike",code:"→→↓↑",cat:"ORBITAL",lvl:8},
+  {name:"Eagle Strafing Run",code:"↑→→",cat:"EAGLE",lvl:1},
+  {name:"Eagle Airstrike",code:"↑→↓→",cat:"EAGLE",lvl:1},
+  {name:"Eagle Cluster Bomb",code:"↑→↓↓→",cat:"EAGLE",lvl:3},
+  {name:"Eagle Napalm Airstrike",code:"↑→↓↑",cat:"EAGLE",lvl:5},
+  {name:"Eagle Smoke Strike",code:"↑→↑↓",cat:"EAGLE",lvl:8},
+  {name:"Eagle 110MM Rocket Pods",code:"↑→↑←",cat:"EAGLE",lvl:10},
+  {name:"Eagle 500KG Bomb",code:"↑→↓↓↓",cat:"EAGLE",lvl:15},
+];
+
+const KEYMAP = {'w':'↑','arrowup':'↑','s':'↓','arrowdown':'↓','a':'←','arrowleft':'←','d':'→','arrowright':'→'};
+const CATEGORIES = ['ALL','SUPPLY','DEFENSIVE','MISSION','ORBITAL','EAGLE'];
+const CAT_LABELS = {ALL:'ALL DEPARTMENTS',SUPPLY:'SUPPLY DIVISION',DEFENSIVE:'DEFENSIVE CORPS',MISSION:'MISSION COMMAND',ORBITAL:'ORBITAL OPERATIONS',EAGLE:'EAGLE SQUADRON'};
+
+let state = {
+  current:null, progress:0, startTime:0, active:false,
+  category:'ALL', timerEnabled:false, blindMode:false,
+  timerId:null, timeLeft:5000, sessionStart:Date.now(),
+  stats:{ok:0,fail:0,streak:0,bestStreak:0,total:0,times:[],fastest:Infinity}
+};
+
+const $ = id => document.getElementById(id);
+const nameEl=$('strat-name'), catEl=$('strat-cat'), lvlEl=$('strat-lvl'),
+      codeEl=$('code-display'), resEl=$('result'), timerFill=$('timer-fill'),
+      bestEl=$('best-time'), idEl=$('strat-id'), hintEl=$('result-hint');
+
+const catList = $('cat-list');
+CATEGORIES.forEach(c=>{
+  const b = document.createElement('button');
+  b.className = 'cat-btn' + (c===state.category?' active':'');
+  const count = c==='ALL'?STRATAGEMS.length:STRATAGEMS.filter(s=>s.cat===c).length;
+  b.innerHTML = `<span>${c}</span><span class="count">${String(count).padStart(2,'0')}</span>`;
+  b.onclick = ()=>{
+    state.category = c;
+    document.querySelectorAll('.cat-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    nextStratagem();
+  };
+  catList.appendChild(b);
+});
+
+function getPool(){
+  return state.category==='ALL'?STRATAGEMS:STRATAGEMS.filter(s=>s.cat===state.category);
+}
+
+function nextStratagem(){
+  const pool = getPool();
+  if(!pool.length) return;
+  let pick;
+  do { pick = pool[Math.floor(Math.random()*pool.length)]; }
+  while (pool.length>1 && pick === state.current);
+  state.current = pick;
+  state.progress = 0;
+  state.active = true;
+  state.startTime = performance.now();
+  nameEl.textContent = pick.name;
+  catEl.textContent = `── ${CAT_LABELS[pick.cat]} ──`;
+  lvlEl.textContent = pick.lvl ? `CLEARANCE LEVEL ${String(pick.lvl).padStart(2,'0')} // INPUT CODE TO DEPLOY` : 'STANDARD ISSUE // INPUT CODE TO DEPLOY';
+  idEl.textContent = 'ID: STRAT-' + Math.abs(hashCode(pick.name)) % 9999;
+  resEl.textContent = '[ ENTERING CODE ]';
+  resEl.className = 'result idle';
+  hintEl.classList.remove('visible');
+
+  const key = 'best_'+pick.name;
+  const best = localStorage.getItem(key);
+  bestEl.textContent = best?`PERSONAL RECORD: ${best} MS`:'';
+
+  renderCode();
+  startTimer();
+}
+
+function hashCode(s){
+  let h=0;for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0;}return h;
+}
+
+function renderCode(){
+  codeEl.innerHTML='';
+  const code = state.current.code;
+  for(let i=0;i<code.length;i++){
+    const s = document.createElement('div');
+    s.className = 'arrow-slot';
+    s.textContent = state.blindMode && i>=state.progress ? '?' : code[i];
+    if(i<state.progress) s.classList.add('done');
+    else if(i===state.progress) s.classList.add('current');
+    codeEl.appendChild(s);
+  }
+}
+
+function handleInput(arrow){
+  if(!state.active) return;
+  const expected = state.current.code[state.progress];
+  if(arrow===expected){
+    state.progress++;
+    renderCode();
+    if(state.progress===state.current.code.length) complete();
+  } else {
+    fail();
+  }
+}
+
+function complete(){
+  state.active = false;
+  clearTimer();
+  const t = Math.round(performance.now()-state.startTime);
+  state.stats.ok++;
+  state.stats.total++;
+  state.stats.streak++;
+  state.stats.times.push(t);
+  if(state.stats.times.length>50) state.stats.times.shift();
+  if(state.stats.streak>state.stats.bestStreak) state.stats.bestStreak=state.stats.streak;
+  if(t<state.stats.fastest) state.stats.fastest = t;
+
+  const key = 'best_'+state.current.name;
+  const prev = localStorage.getItem(key);
+  if(!prev || t < Number(prev)){
+    localStorage.setItem(key,t);
+    bestEl.textContent = `NEW RECORD: ${t} MS — DEPLOYMENT CONFIRMED`;
+  } else {
+    bestEl.textContent = `DEPLOY TIME: ${t} MS // RECORD: ${prev} MS`;
+  }
+
+  resEl.textContent = `✓ STRATAGEM DEPLOYED SUCCESSFULLY [ ${t} MS ]`;
+  resEl.className = 'result ok';
+  hintEl.classList.remove('visible');
+  updateStats();
+  // Мгновенный переход к следующей стратагеме
+  setTimeout(nextStratagem, 250);
+}
+
+function fail(){
+  state.active = false;
+  clearTimer();
+  state.stats.fail++;
+  state.stats.total++;
+  state.stats.streak = 0;
+  resEl.textContent = '✗ AUTHORIZATION FAILED — STRATAGEM MISFIRED';
+  resEl.className = 'result bad';
+  hintEl.classList.add('visible');
+  document.querySelectorAll('.arrow-slot').forEach(s=>{
+    s.classList.remove('current');
+    s.classList.add('fail');
+  });
+  updateStats();
+}
+
+function startTimer(){
+  clearTimer();
+  timerFill.style.width='100%';
+  timerFill.classList.remove('low');
+  if(!state.timerEnabled) return;
+  state.timeLeft = 5000;
+  const tick = 50;
+  state.timerId = setInterval(()=>{
+    state.timeLeft -= tick;
+    const pct = Math.max(0,state.timeLeft/5000*100);
+    timerFill.style.width = pct+'%';
+    if(pct<25) timerFill.classList.add('low');
+    if(state.timeLeft<=0) fail();
+  },tick);
+}
+function clearTimer(){
+  if(state.timerId){clearInterval(state.timerId);state.timerId=null;}
+}
+
+function updateStats(){
+  $('st-ok').textContent = state.stats.ok;
+  $('st-fail').textContent = state.stats.fail;
+  $('st-total').textContent = state.stats.total;
+  $('st-streak').textContent = state.stats.streak;
+  $('st-best').textContent = state.stats.bestStreak;
+  const tot = state.stats.ok+state.stats.fail;
+  $('st-acc').textContent = tot?Math.round(state.stats.ok/tot*100)+'%':'---';
+  const ts = state.stats.times;
+  $('st-avg').textContent = ts.length?Math.round(ts.reduce((a,b)=>a+b,0)/ts.length)+' MS':'---';
+  $('st-fast').textContent = state.stats.fastest===Infinity?'---':state.stats.fastest+' MS';
+}
+
+function updateClock(){
+  const d = new Date();
+  const pad = n=>String(n).padStart(2,'0');
+  $('clock').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} UTC`;
+  const up = Math.floor((Date.now()-state.sessionStart)/1000);
+  $('uptime').textContent = `UPTIME ${pad(Math.floor(up/60))}:${pad(up%60)}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+document.addEventListener('keydown',e=>{
+  const k = e.key.toLowerCase();
+  if(KEYMAP[k]){
+    e.preventDefault();
+    handleInput(KEYMAP[k]);
+  } else if(k===' '||k==='spacebar'){
+    e.preventDefault();
+    nextStratagem();
+  } else if(k==='escape'){
+    e.preventDefault();
+    if(state.active) fail(); else nextStratagem();
+  }
+});
+
+$('btn-next').onclick = nextStratagem;
+$('btn-reset').onclick = ()=>{
+  if(confirm('PURGE SESSION LOG? This action cannot be undone.')){
+    state.stats = {ok:0,fail:0,streak:0,bestStreak:0,total:0,times:[],fastest:Infinity};
+    updateStats();
+  }
+};
+$('opt-timer').onchange = e => state.timerEnabled = e.target.checked;
+$('opt-blind').onchange = e => {
+  state.blindMode = e.target.checked;
+  if(state.current) renderCode();
+};
+</script>
+</body>
+</html>
